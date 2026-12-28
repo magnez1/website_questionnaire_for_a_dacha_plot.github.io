@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Опрос для жителей дачного участка</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+    <script src="https://unpkg.com/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F5F3EC;
+            color: #354C3B;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: #E5E9DD;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(53, 76, 59, 0.1);
+        }
+
+        .welcome-screen {
+            text-align: center;
+        }
+
+        .welcome-screen h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #354C3B;
+            margin-bottom: 40px;
+        }
+
+        .welcome-screen h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #354C3B;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+
+        .input-group label {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #354C3B;
+            min-width: 100px;
+            text-align: right;
+        }
+
+        .input-group input {
+            padding: 12px 16px;
+            border: 2px solid #C5A982;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            background-color: #F5F3EC;
+            color: #354C3B;
+            width: 300px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #789477;
+        }
+
+        .btn {
+            padding: 14px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #789477;
+            color: #F5F3EC;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: #354C3B;
+        }
+
+        .btn-primary:disabled {
+            background-color: #C5A982;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .btn-secondary {
+            background-color: #F5F3EC;
+            color: #354C3B;
+            border: 2px solid #789477;
+        }
+
+        .btn-secondary:hover {
+            background-color: #E5E9DD;
+        }
+
+        .survey-screen {
+            display: none;
+        }
+
+        .progress-section {
+            margin-bottom: 30px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .progress-section-name {
+            font-weight: 600;
+            color: #354C3B;
+        }
+
+        .progress-counter {
+            font-weight: 500;
+            color: #789477;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #F5F3EC;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #789477;
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .question-container {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #354C3B;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .textarea-answer {
+            width: 100%;
+            min-height: 150px;
+            padding: 16px;
+            border: 2px solid #C5A982;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            background-color: #F5F3EC;
+            color: #354C3B;
+            resize: vertical;
+            text-align: left;
+        }
+
+        .textarea-answer:focus {
+            outline: none;
+            border-color: #789477;
+        }
+
+        .options-container {
+            text-align: left;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            background-color: #F5F3EC;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .option-item:hover {
+            background-color: #E5E9DD;
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #C5A982;
+            border-radius: 6px;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .checkbox.checked {
+            background-color: #789477;
+            border-color: #789477;
+        }
+
+        .checkbox.checked::after {
+            content: '✓';
+            color: #F5F3EC;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .option-text {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #354C3B;
+        }
+
+        .other-input {
+            width: 100%;
+            margin-top: 10px;
+            padding: 12px 16px;
+            border: 2px solid #C5A982;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            background-color: #F5F3EC;
+            color: #354C3B;
+        }
+
+        .other-input:focus {
+            outline: none;
+            border-color: #789477;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .navigation-buttons.first-question {
+            justify-content: flex-end;
+        }
+
+        .completion-back-btn {
+            margin-top: 28px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .completion-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .completion-screen h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #354C3B;
+            margin-bottom: 30px;
+        }
+
+        .download-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .download-section p {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #354C3B;
+        }
+
+        .file-name {
+            padding: 12px 20px;
+            background-color: #F5F3EC;
+            color: #354C3B;
+            border: 2px solid #C5A982;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 1rem;
+            max-width: 350px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .download-btn {
+            padding: 12px 28px;
+            background-color: #789477;
+            color: #F5F3EC;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .download-btn:hover {
+            background-color: #354C3B;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Responsive layout: comfortable on phones, tablets and small laptops. */
+        html {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+
+        button, input, textarea {
+            touch-action: manipulation;
+        }
+
+        button:focus-visible, input:focus-visible, textarea:focus-visible {
+            outline: 3px solid rgba(120, 148, 119, 0.45);
+            outline-offset: 2px;
+        }
+
+        .btn, .download-btn {
+            min-height: 48px;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                align-items: flex-start;
+                min-height: 100vh;
+                min-height: 100dvh;
+                padding: 12px;
+                padding-top: max(12px, env(safe-area-inset-top));
+                padding-bottom: max(12px, env(safe-area-inset-bottom));
+            }
+
+            .container {
+                width: 100%;
+                max-width: 100%;
+                padding: clamp(18px, 5vw, 28px);
+                border-radius: 14px;
+                margin: auto 0;
+            }
+
+            .welcome-screen h1,
+            .completion-screen h1 {
+                font-size: clamp(1.65rem, 7vw, 2.15rem);
+                line-height: 1.2;
+                margin-bottom: 24px;
+                overflow-wrap: anywhere;
+            }
+
+            .welcome-screen h2 {
+                font-size: 1.25rem;
+                margin-bottom: 18px;
+            }
+
+            .input-group {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 7px;
+                margin-bottom: 16px;
+            }
+
+            .input-group label {
+                min-width: 0;
+                text-align: left;
+                font-size: 1rem;
+            }
+
+            .input-group input {
+                width: 100%;
+                min-width: 0;
+                min-height: 48px;
+                font-size: 16px; /* Prevents automatic zoom on iOS. */
+            }
+
+            .btn {
+                padding: 12px 20px;
+                font-size: 1rem;
+            }
+
+            #startBtn {
+                width: 100%;
+                margin-top: 6px;
+            }
+
+            .progress-section {
+                margin-bottom: 22px;
+            }
+
+            .progress-header {
+                align-items: flex-start;
+                gap: 8px;
+                flex-wrap: wrap;
+                font-size: 0.88rem;
+            }
+
+            .progress-section-name {
+                flex: 1 1 65%;
+            }
+
+            .progress-counter {
+                white-space: nowrap;
+            }
+
+            .question-container {
+                margin-bottom: 24px;
+            }
+
+            .question-text {
+                font-size: clamp(1.05rem, 4.5vw, 1.2rem);
+                line-height: 1.5;
+                margin-bottom: 18px;
+                text-align: left;
+                overflow-wrap: anywhere;
+            }
+
+            .textarea-answer {
+                min-height: 140px;
+                padding: 14px;
+                font-size: 16px;
+            }
+
+            .options-container {
+                max-width: 100%;
+            }
+
+            .option-item {
+                padding: 13px 12px;
+                gap: 0;
+                align-items: flex-start;
+                margin-bottom: 9px;
+            }
+
+            .checkbox {
+                width: 24px;
+                height: 24px;
+                margin-right: 10px;
+                margin-top: 1px;
+            }
+
+            .option-text {
+                flex: 1;
+                min-width: 0;
+                font-size: 0.96rem;
+                line-height: 1.4;
+                overflow-wrap: anywhere;
+            }
+
+            .other-input {
+                min-height: 48px;
+                font-size: 16px;
+            }
+
+            .navigation-buttons {
+                gap: 12px;
+                margin-top: 24px;
+            }
+
+            .navigation-buttons .btn {
+                flex: 1 1 0;
+                min-width: 0;
+                padding: 12px 10px;
+            }
+
+            .navigation-buttons.first-question {
+                justify-content: flex-end;
+            }
+
+            .navigation-buttons.first-question #nextBtn {
+                flex: 0 1 100%;
+            }
+
+            .download-section {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+
+            .download-section p {
+                font-size: 1rem;
+                line-height: 1.45;
+            }
+
+            .file-name {
+                width: 100%;
+                max-width: 100%;
+                white-space: normal;
+                overflow-wrap: anywhere;
+                text-align: left;
+            }
+
+            .download-btn,
+            .completion-back-btn {
+                width: 100%;
+                justify-content: center;
+                margin-top: 4px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            body {
+                padding-left: 8px;
+                padding-right: 8px;
+            }
+
+            .container {
+                padding: 16px 13px;
+            }
+
+            .navigation-buttons {
+                gap: 8px;
+            }
+
+            .navigation-buttons .btn {
+                font-size: 0.92rem;
+                padding-left: 7px;
+                padding-right: 7px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div class="welcome-screen" id="welcomeScreen">
+            <h1>Опрос для жителей дачного участка</h1>
+            <h2>Кто вы?</h2>
+            <div class="input-group">
+                <label for="firstName">Имя</label>
+                <input type="text" id="firstName" placeholder="Введите имя">
+            </div>
+            <div class="input-group">
+                <label for="lastName">Фамилия</label>
+                <input type="text" id="lastName" placeholder="Введите фамилию">
+            </div>
+            <button class="btn btn-primary" id="startBtn" disabled>Начать</button>
+        </div>
+
+        <!-- Survey Screen -->
+        <div class="survey-screen" id="surveyScreen">
+            <div class="progress-section">
+                <div class="progress-header">
+                    <span class="progress-section-name" id="sectionName"></span>
+                    <span class="progress-counter" id="progressCounter"></span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <div class="question-container" id="questionContainer"></div>
+
+            <div class="navigation-buttons">
+                <button class="btn btn-secondary" id="backBtn">Назад</button>
+                <button class="btn btn-primary" id="nextBtn">Далее</button>
+            </div>
+        </div>
+
+        <!-- Completion Screen -->
+        <div class="completion-screen" id="completionScreen">
+            <h1>Опрос пройден!</h1>
+            <div class="download-section">
+                <p>Скачать файл с ответами:</p>
+                <span class="file-name" id="fileName"></span>
+                <button class="download-btn" id="downloadBtn" type="button">Скачать</button>
+                <p id="downloadStatus" role="status" aria-live="polite" style="width:100%; margin-top:8px;"></p>
+            </div>
+            <button class="btn btn-secondary completion-back-btn" id="completionBackBtn" type="button" aria-label="Вернуться к предыдущему вопросу">
+                <span aria-hidden="true">←</span> Назад к вопросу
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Questions data
+        const questions = [
+            {
+                id: 1,
+                section: "1. Общие пожелания и впечатления",
+                text: "Что вам больше всего хотелось бы изменить на участке? Есть ли конкретные места или элементы, которые вас не устраивают?",
+                type: "free"
+            },
+            {
+                id: 2,
+                section: "1. Общие пожелания и впечатления",
+                text: "Чего, по вашему мнению, сейчас не хватает на участке? Какие дополнительные элементы сделали бы его удобнее?",
+                type: "multiple",
+                options: [
+                    "Зоны отдыха",
+                    "Скамеек и садовой мебели",
+                    "Освещения",
+                    "Декоративных растений и цветников",
+                    "Удобных дорожек",
+                    "Дополнительных хозяйственных построек",
+                    "Детской или спортивной площадки",
+                    "Декоративных элементов",
+                    "Другое (свой вариант)"
+                ]
+            },
+            {
+                id: 3,
+                section: "1. Общие пожелания и впечатления",
+                text: "Есть ли на участке что-то, что вам особенно нравится и что вы обязательно хотели бы сохранить? Это может быть растение, дерево, постройка, декоративный элемент или какое-либо другое решение.",
+                type: "free"
+            },
+            {
+                id: 4,
+                section: "1. Общие пожелания и впечатления",
+                text: "Какие неудобства вы испытываете при использовании участка? Например, неудобное расположение дорожек, недостаточное освещение, нехватка мест для отдыха или сложности с перемещением между постройками.",
+                type: "free"
+            },
+            {
+                id: 5,
+                section: "2. Дома и хозяйственные постройки",
+                text: "Нужно ли благоустроить территорию непосредственно возле домов? Например, сделать удобные подходы, установить освещение, разместить скамейки или оформить небольшие цветники?",
+                type: "multiple",
+                options: [
+                    "Сделать удобные дорожки и подходы",
+                    "Установить уличное освещение",
+                    "Поставить скамейки",
+                    "Разместить цветники",
+                    "Посадить декоративные растения",
+                    "Организовать небольшую зону отдыха",
+                    "Изменить покрытие возле дома",
+                    "Ничего менять не нужно",
+                    "Другое (свой вариант)"
+                ]
+            },
+            {
+                id: 6,
+                section: "2. Дома и хозяйственные постройки",
+                text: "Устраивает ли вас нынешнее расположение сарая и места для хранения дров? Нужно ли изменить их внешний вид, размеры или удобство подхода к ним?",
+                type: "free"
+            },
+            {
+                id: 7,
+                section: "3. Парковка и перемещение по участку",
+                text: "Устраивает ли вас нынешнее расположение и размер парковочного места? Достаточно ли пространства для удобной парковки и выхода из автомобиля?",
+                type: "free"
+            },
+            {
+                id: 8,
+                section: "3. Парковка и перемещение по участку",
+                text: "Хотели бы вы изменить или дополнительно обустроить парковочное место? Например, установить навес или крышу для защиты автомобиля от дождя и солнца, изменить покрытие или добавить освещение.",
+                type: "multiple",
+                options: [
+                    "Установить навес или крышу",
+                    "Изменить покрытие парковки",
+                    "Установить освещение",
+                    "Увеличить площадь парковки",
+                    "Сделать удобный подход к дому",
+                    "Организовать водоотведение",
+                    "Ничего менять не нужно",
+                    "Другое (свой вариант)"
+                ]
+            },
+            {
+                id: 9,
+                section: "3. Парковка и перемещение по участку",
+                text: "Хотели бы вы как-то оформить парковочную зону? Например, использовать плитку, гравий, газонную решётку или другое покрытие?",
+                type: "multiple",
+                options: [
+                    "Тротуарная плитка",
+                    "Гравий или щебень",
+                    "Газонная решётка",
+                    "Бетонное покрытие",
+                    "Асфальт",
+                    "Другое (свой вариант)"
+                ]
+            },
+            {
+                id: 10,
+                section: "3. Парковка и перемещение по участку",
+                text: "Какое оформление дорожек вам больше нравится: простые функциональные дорожки или декоративные варианты с определённым материалом и оформлением?",
+                type: "multiple",
+                options: [
+                    "Тротуарная плитка",
+                    "Натуральный камень",
+                    "Гравий или щебень",
+                    "Деревянные настилы",
+                    "Бетонные дорожки",
+                    "Газонные дорожки",
+                    "Другое (свой вариант)"
+                ]
+            },
+            {
+                id: 11,
+                section: "4. Зоны отдыха, развлечений и дополнительные удобства",
+                text: "Где на участке вы бы хотели разместить основную зону отдыха? Например, возле одного из домов, в центральной части участка или в другом месте?",
+                type: "free"
+            },
+            {
+                id: 12,
+                section: "4. Зоны отдыха, развлечений и дополнительные удобства",
+                text: "Какие элементы для отдыха вы хотели бы видеть на участке? Например, беседку, скамейки, садовые столики, мангал или качели?",
+                type: "multiple",
+                options: [
+                    "Беседка",
+                    "Скамейки",
+                    "Садовые столики",
+                    "Мангал или зона барбекю",
+                    "Качели",
+                    "Шезлонги",
+                    "Гамак",
+                    "Другое (свой вариант)"
+                ]
+            },
+            {
+                id: 13,
+                section: "4. Зоны отдыха, развлечений и дополнительные удобства",
+                text: "Какие развлечения вы хотели бы организовать на участке? Например, настольные игры на свежем воздухе, место для барбекю, детские игровые элементы или другие развлечения?",
+                type: "multiple",
+                options: [
+                    "Настольные игры на свежем воздухе",
+                    "Место для барбекю",
+                    "Детские игровые элементы",
+                    "Настольный теннис",
+                    "Бадминтон",
+                    "Игры с мячом",
+                    "Другое (свой вариант)"
+                ]
+            },
+            {
+                id: 14,
+                section: "4. Зоны отдыха, развлечений и дополнительные удобства",
+                text: "Хотели бы вы оборудовать на участке спортивную зону? Например, площадку для бадминтона, настольного тенниса, занятий спортом или подвижных игр?",
+                type: "multiple",
+                options: [
+                    "Площадку для бадминтона",
+                    "Стол для настольного тенниса",
+                    "Площадку для занятий спортом",
+                    "Место для подвижных игр",
+                    "Турник или спортивные снаряды",
+                    "Не нужна спортивная зона",
+                    "Другое (свой вариант)"
+                ]
+            },
+            {
+                id: 15,
+                section: "4. Зоны отдыха, развлечений и дополнительные удобства",
+                text: "Какие дополнительные удобства вам необходимы? Например, урны, уличные розетки, дополнительные фонари, места для хранения садового инвентаря или что-нибудь ещё?",
+                type: "multiple",
+                options: [
+                    "Урны",
+                    "Уличные розетки",
+                    "Дополнительные фонари",
+                    "Скамейки",
+                    "Садовые столики",
+                    "Места для хранения садового инвентаря",
+                    "Сушилка для белья",
+                    "Другое (свой вариант)"
+                ]
+            },
+            {
+                id: 16,
+                section: "5. Растения и озеленение",
+                text: "Какие растения, цветы или деревья вы хотели бы видеть на участке? Есть ли определённые виды, которые вам особенно нравятся?",
+                type: "multiple",
+                options: [
+                    "Цветущие многолетники",
+                    "Однолетние цветы",
+                    "Декоративные кустарники",
+                    "Хвойные растения",
+                    "Плодовые деревья",
+                    "Ягодные кустарники",
+                    "Декоративные деревья",
+                    "Почвопокровные растения",
+                    "Другое (свой вариант)"
+                ]
+            },
+            {
+                id: 17,
+                section: "5. Растения и озеленение",
+                text: "Какие существующие растения и деревья обязательно нужно сохранить при благоустройстве участка?",
+                type: "free"
+            },
+            {
+                id: 18,
+                section: "5. Растения и озеленение",
+                text: "Есть ли растения, деревья или кустарники, которые вы хотели бы убрать, пересадить или заменить?",
+                type: "free"
+            },
+            {
+                id: 19,
+                section: "5. Растения и озеленение",
+                text: "Хотели бы вы увеличить количество декоративных растений и цветников? Если да, то в каких частях участка?",
+                type: "free"
+            },
+            {
+                id: 20,
+                section: "6. Огород и теплица",
+                text: "Хотели бы вы сохранить нынешний размер огорода или изменить его?",
+                type: "free"
+            },
+            {
+                id: 21,
+                section: "6. Огород и теплица",
+                text: "Нужны ли дополнительные грядки, теплица или другие сооружения для выращивания растений?",
+                type: "multiple",
+                options: [
+                    "Дополнительные грядки",
+                    "Новая теплица",
+                    "Увеличение существующей теплицы",
+                    "Парник",
+                    "Компостная зона",
+                    "Место для рассады",
+                    "Ничего из перечисленного не нужно",
+                    "Другое (свой вариант)"
+                ]
+            },
+            {
+                id: 22,
+                section: "6. Огород и теплица",
+                text: "Устраивает ли вас нынешнее расположение грядок и теплицы? Удобно ли между ними перемещаться и ухаживать за растениями?",
+                type: "free"
+            },
+            {
+                id: 23,
+                section: "6. Огород и теплица",
+                text: "Какое оформление грядок вам больше нравится? Например, деревянные бортики, пластиковые ограждения, металлические конструкции или грядки без дополнительного обрамления?",
+                type: "multiple",
+                options: [
+                    "Деревянные бортики",
+                    "Пластиковые бортики",
+                    "Металлические конструкции",
+                    "Каменные или кирпичные бортики",
+                    "Грядки без дополнительного обрамления",
+                    "Другое (свой вариант)"
+                ]
+            },
+            {
+                id: 24,
+                section: "7. Освещение, ограждение и коммуникации",
+                text: "Достаточно ли сейчас освещения на участке? В каких местах вы хотели бы установить дополнительные фонари?",
+                type: "free"
+            },
+            {
+                id: 25,
+                section: "7. Освещение, ограждение и коммуникации",
+                text: "Устраивает ли вас нынешний забор по периметру участка? Хотели бы вы изменить его внешний вид, цвет или материал?",
+                type: "free"
+            },
+            {
+                id: 26,
+                section: "7. Освещение, ограждение и коммуникации",
+                text: "Нужны ли дополнительные калитки или другие удобные проходы через ограждение участка?",
+                type: "free"
+            },
+            {
+                id: 27,
+                section: "7. Освещение, ограждение и коммуникации",
+                text: "Удобно ли сейчас пользоваться скважиной и другими существующими коммуникациями? Есть ли необходимость дополнительно обустроить пространство возле них?",
+                type: "free"
+            },
+            {
+                id: 28,
+                section: "7. Освещение, ограждение и коммуникации",
+                text: "Есть ли проблемы с отводом дождевой воды или образованием луж на участке? Если да, то в каких местах?",
+                type: "free"
+            },
+            {
+                id: 29,
+                section: "8. Внешний вид и стиль участка",
+                text: "Какой стиль оформления участка вам нравится? Например, природный, современный, классический, деревенский или минималистичный?",
+                type: "multiple",
+                options: [
+                    "Природный",
+                    "Современный",
+                    "Классический",
+                    "Деревенский",
+                    "Минималистичный",
+                    "Смешанный",
+                    "Другое (свой вариант)"
+                ]
+            },
+            {
+                id: 30,
+                section: "8. Внешний вид и стиль участка",
+                text: "Какие цвета и материалы вы предпочитаете использовать в оформлении участка? Например, натуральное дерево, камень, металл, светлые или тёмные оттенки?",
+                type: "multiple",
+                options: [
+                    "Натуральное дерево",
+                    "Камень",
+                    "Металл",
+                    "Тротуарная плитка",
+                    "Светлые оттенки",
+                    "Тёмные оттенки",
+                    "Зелёные и природные оттенки",
+                    "Яркие цветовые акценты",
+                    "Другое (свой вариант)"
+                ]
+            },
+            {
+                id: 31,
+                section: "9. Приоритеты и дополнительные пожелания",
+                text: "Что для вас важнее при оформлении участка?",
+                type: "multiple",
+                options: [
+                    "Привлекательный внешний вид",
+                    "Практичность и удобство использования",
+                    "Минимальная необходимость в уходе",
+                    "Долговечность материалов и конструкций",
+                    "Экономичность обустройства",
+                    "Другое (свой вариант)"
+                ]
+            },
+            {
+                id: 32,
+                section: "9. Приоритеты и дополнительные пожелания",
+                text: "Какие изменения на участке вы считаете наиболее важными и хотели бы реализовать в первую очередь?",
+                type: "free"
+            },
+            {
+                id: 33,
+                section: "9. Приоритеты и дополнительные пожелания",
+                text: "Есть ли какие-либо дополнительные идеи или пожелания, которые мы не затронули в этом опросе?",
+                type: "free"
+            }
+        ];
+
+        // State
+        let currentQuestion = 0;
+        let answers = {};
+        let firstName = '';
+        let lastName = '';
+
+        // DOM elements
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const surveyScreen = document.getElementById('surveyScreen');
+        const completionScreen = document.getElementById('completionScreen');
+        const firstNameInput = document.getElementById('firstName');
+        const lastNameInput = document.getElementById('lastName');
+        const startBtn = document.getElementById('startBtn');
+        const backBtn = document.getElementById('backBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const questionContainer = document.getElementById('questionContainer');
+        const progressFill = document.getElementById('progressFill');
+        const progressCounter = document.getElementById('progressCounter');
+        const sectionName = document.getElementById('sectionName');
+        const fileNameSpan = document.getElementById('fileName');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const completionBackBtn = document.getElementById('completionBackBtn');
+
+        // Validation
+        function validateInputs() {
+            const isValid = firstNameInput.value.trim() !== '' && lastNameInput.value.trim() !== '';
+            startBtn.disabled = !isValid;
+        }
+
+        firstNameInput.addEventListener('input', validateInputs);
+        lastNameInput.addEventListener('input', validateInputs);
+
+        // Start survey
+        startBtn.addEventListener('click', () => {
+            firstName = firstNameInput.value.trim();
+            lastName = lastNameInput.value.trim();
+            welcomeScreen.style.display = 'none';
+            surveyScreen.style.display = 'block';
+            renderQuestion();
+        });
+
+        // Render question
+        function renderQuestion() {
+            const question = questions[currentQuestion];
+            questionContainer.innerHTML = '';
+
+            // Update progress
+            progressFill.style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+            progressCounter.textContent = `${currentQuestion + 1} / ${questions.length}`;
+            sectionName.textContent = question.section;
+
+            // Question text
+            const questionText = document.createElement('div');
+            questionText.className = 'question-text';
+            questionText.textContent = question.text;
+            questionContainer.appendChild(questionText);
+
+            if (question.type === 'free') {
+                const textarea = document.createElement('textarea');
+                textarea.className = 'textarea-answer';
+                textarea.maxLength = 1000;
+                textarea.placeholder = 'Введите ваш ответ...';
+                textarea.value = answers[question.id] || '';
+                textarea.addEventListener('input', (e) => {
+                    answers[question.id] = e.target.value;
+                });
+                questionContainer.appendChild(textarea);
+            } else {
+                const optionsContainer = document.createElement('div');
+                optionsContainer.className = 'options-container';
+
+                const selectedOptions = answers[question.id] || { options: [], other: '' };
+
+                question.options.forEach((option, index) => {
+                    const optionItem = document.createElement('div');
+                    optionItem.className = 'option-item';
+
+                    const checkbox = document.createElement('div');
+                    checkbox.className = 'checkbox';
+                    if (selectedOptions.options.includes(option)) {
+                        checkbox.classList.add('checked');
+                    }
+
+                    const optionText = document.createElement('div');
+                    optionText.className = 'option-text';
+                    optionText.textContent = option;
+
+                    optionItem.appendChild(checkbox);
+                    optionItem.appendChild(optionText);
+
+                    optionItem.addEventListener('click', () => {
+                        const currentAnswers = answers[question.id] || { options: [], other: '' };
+                        
+                        if (currentAnswers.options.includes(option)) {
+                            currentAnswers.options = currentAnswers.options.filter(o => o !== option);
+                            checkbox.classList.remove('checked');
+                            
+                            // Remove other input if "Другое" is unchecked
+                            if (option === 'Другое (свой вариант)') {
+                                const otherInput = optionItem.nextElementSibling;
+                                if (otherInput && otherInput.classList.contains('other-input-wrapper')) {
+                                    otherInput.remove();
+                                }
+                            }
+                        } else {
+                            currentAnswers.options.push(option);
+                            checkbox.classList.add('checked');
+                            
+                            // Add other input if "Другое" is checked
+                            if (option === 'Другое (свой вариант)') {
+                                const otherWrapper = document.createElement('div');
+                                otherWrapper.className = 'other-input-wrapper';
+                                const otherInput = document.createElement('input');
+                                otherInput.type = 'text';
+                                otherInput.className = 'other-input';
+                                otherInput.maxLength = 500;
+                                otherInput.placeholder = 'Введите свой вариант...';
+                                otherInput.value = currentAnswers.other || '';
+                                otherInput.addEventListener('input', (e) => {
+                                    currentAnswers.other = e.target.value;
+                                    answers[question.id] = currentAnswers;
+                                });
+                                otherInput.addEventListener('click', (e) => {
+                                    e.stopPropagation();
+                                });
+                                otherWrapper.appendChild(otherInput);
+                                optionItem.parentNode.insertBefore(otherWrapper, optionItem.nextSibling);
+                            }
+                        }
+                        
+                        answers[question.id] = currentAnswers;
+                    });
+
+                    optionsContainer.appendChild(optionItem);
+
+                    // Add other input if already selected
+                    if (option === 'Другое (свой вариант)' && selectedOptions.options.includes(option)) {
+                        const otherWrapper = document.createElement('div');
+                        otherWrapper.className = 'other-input-wrapper';
+                        const otherInput = document.createElement('input');
+                        otherInput.type = 'text';
+                        otherInput.className = 'other-input';
+                        otherInput.maxLength = 500;
+                        otherInput.placeholder = 'Введите свой вариант...';
+                        otherInput.value = selectedOptions.other || '';
+                        otherInput.addEventListener('input', (e) => {
+                            selectedOptions.other = e.target.value;
+                            answers[question.id] = selectedOptions;
+                        });
+                        otherInput.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                        });
+                        otherWrapper.appendChild(otherInput);
+                        optionsContainer.appendChild(otherWrapper);
+                    }
+                });
+
+                questionContainer.appendChild(optionsContainer);
+            }
+
+            // Update navigation buttons
+            backBtn.style.display = currentQuestion === 0 ? 'none' : 'block';
+            document.querySelector('.navigation-buttons').classList.toggle('first-question', currentQuestion === 0);
+            nextBtn.textContent = currentQuestion === questions.length - 1 ? 'Завершить опрос' : 'Далее';
+        }
+
+        // Navigation
+        backBtn.addEventListener('click', () => {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                renderQuestion();
+            } else {
+                completeSurvey();
+            }
+        });
+
+        // Return from the completion screen to the final question.
+        completionBackBtn.addEventListener('click', () => {
+            currentQuestion = questions.length - 1;
+            completionScreen.style.display = 'none';
+            surveyScreen.style.display = 'block';
+            renderQuestion();
+        });
+
+        // Complete survey
+        function completeSurvey() {
+            surveyScreen.style.display = 'none';
+            completionScreen.style.display = 'block';
+            
+            const fileName = `${firstName} ${lastName} — ответы на опрос.docx`;
+            fileNameSpan.textContent = fileName;
+        }
+
+        // Prepare readable answers for both DOCX and the fallback Word document.
+        function getAnswerText(question) {
+            const answer = answers[question.id];
+            if (answer === undefined || answer === null) return 'Нет ответа';
+
+            if (question.type === 'free') {
+                return String(answer).trim() || 'Нет ответа';
+            }
+
+            const selected = Array.isArray(answer.options) ? answer.options : [];
+            if (selected.length === 0) return 'Нет ответа';
+
+            // Для «Другое» записываем весь текст, введённый пользователем.
+            return selected.map(option => {
+                if (option === 'Другое (свой вариант)') {
+                    return answer.other && answer.other.trim()
+                        ? answer.other.trim()
+                        : '';
+                }
+                return option;
+            }).filter(Boolean).join('; ') || 'Нет ответа';
+        }
+
+        function makeSafeFileName(value) {
+            return value.replace(/[\\/:*?"<>|]/g, '_').trim();
+        }
+
+        async function downloadBlob(blob, fileName) {
+            // On modern phones, open the native share sheet so the user can
+            // save the document to Files/Downloads or send it to another app.
+            // This is more reliable on iOS Safari than an <a download> link.
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof File !== 'undefined') {
+                    const file = new File([blob], fileName, { type: blob.type || 'application/octet-stream' });
+                    if (typeof navigator.canShare !== 'function' || navigator.canShare({ files: [file] })) {
+                        await navigator.share({ files: [file], title: 'Ответы на опрос' });
+                        return 'shared';
+                    }
+                }
+            } catch (error) {
+                // A user closing the share sheet is not a generation failure.
+                if (error && error.name === 'AbortError') return 'cancelled';
+                console.warn('Передача файла через системное меню недоступна:', error);
+            }
+
+            // FileSaver fallback for browsers without the Web Share API.
+            if (typeof window.saveAs === 'function') {
+                window.saveAs(blob, fileName);
+                return 'downloaded';
+            }
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = fileName;
+            link.style.position = 'fixed';
+            link.style.left = '-9999px';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            // Some mobile browsers need more time to start reading the blob URL.
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+            return 'downloaded';
+        }
+
+        function downloadWordFallback(fileName) {
+            // Word can open this HTML-based .doc file if the DOCX library is unavailable.
+            const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[char]));
+
+            let body = `<h1>Ответы на опрос для жителей дачного участка</h1>`;
+            body += `<p><b>Имя:</b> ${escapeHtml(firstName)}<br><b>Фамилия:</b> ${escapeHtml(lastName)}</p>`;
+            let currentSection = '';
+            questions.forEach(question => {
+                if (question.section !== currentSection) {
+                    currentSection = question.section;
+                    body += `<h2>${escapeHtml(currentSection)}</h2>`;
+                }
+                body += `<p>${question.id} <b>—</b> ${escapeHtml(getAnswerText(question)).replace(/\n/g, '<br>')}</p>`;
+            });
+
+            const html = `<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><style>body{font-family:Arial,sans-serif;color:#222}h1{color:#354C3B}h2{margin-top:24px;color:#354C3B}p{margin:12px 0;line-height:1.5}</style></head><body>${body}</body></html>`;
+            const blob = new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
+            return downloadBlob(blob, fileName.replace(/\.docx$/i, '.doc'));
+        }
+
+        // Generate and download the completed survey as a real DOCX file.
+        async function generateDocx() {
+            const originalText = downloadBtn.textContent;
+            const downloadStatus = document.getElementById('downloadStatus');
+            downloadBtn.disabled = true;
+            downloadBtn.textContent = 'Подготовка файла...';
+            downloadStatus.textContent = '';
+
+            const fileName = makeSafeFileName(`${firstName} ${lastName} — ответы на опрос.docx`);
+
+            try {
+                const library = window.docx;
+                if (!library || !library.Document || !library.Packer || !library.Paragraph || !library.TextRun) {
+                    throw new Error('Библиотека создания DOCX не загрузилась.');
+                }
+
+                const { Document, Paragraph, TextRun, Packer } = library;
+                const children = [
+                    new Paragraph({ children: [new TextRun({ text: 'Ответы на опрос для жителей дачного участка', bold: true, size: 32 })], spacing: { after: 300 } }),
+                    new Paragraph({ children: [new TextRun({ text: `Имя: ${firstName}`, bold: true, size: 24 })], spacing: { after: 100 } }),
+                    new Paragraph({ children: [new TextRun({ text: `Фамилия: ${lastName}`, bold: true, size: 24 })], spacing: { after: 300 } })
+                ];
+
+                let currentSection = '';
+                questions.forEach(question => {
+                    if (question.section !== currentSection) {
+                        currentSection = question.section;
+                        children.push(new Paragraph({
+                            children: [new TextRun({ text: currentSection, bold: true, size: 28 })],
+                            spacing: { before: 300, after: 160 }
+                        }));
+                    }
+                    children.push(new Paragraph({
+                        children: [
+                            new TextRun({ text: `${question.id} — `, bold: true, size: 24 }),
+                            new TextRun({ text: getAnswerText(question), size: 24 })
+                        ],
+                        spacing: { before: 120, after: 220 }
+                    }));
+                });
+
+                const doc = new Document({
+                    creator: 'Опрос для жителей дачного участка',
+                    title: 'Ответы на опрос',
+                    sections: [{ properties: {}, children }]
+                });
+                const blob = await Packer.toBlob(doc);
+                const delivery = await downloadBlob(blob, fileName);
+                downloadStatus.textContent = delivery === 'shared'
+                    ? 'Файл готов. В открывшемся меню выберите «Сохранить в Файлы», «Скачать» или нужное приложение.'
+                    : delivery === 'cancelled'
+                        ? 'Отправка файла отменена. Нажмите «Скачать», чтобы попробовать снова.'
+                        : 'Файл подготовлен. Если браузер не сохранил его автоматически, проверьте папку «Загрузки».'
+            } catch (error) {
+                console.error('Ошибка создания DOCX:', error);
+                try {
+                    const fallbackDelivery = await downloadWordFallback(fileName);
+                    downloadStatus.textContent = fallbackDelivery === 'shared'
+                        ? 'DOCX недоступен. Совместимый документ .doc готов — выберите сохранение в открывшемся меню.'
+                        : 'DOCX недоступен, поэтому подготовлен совместимый с Word документ (.doc).';
+                } catch (fallbackError) {
+                    console.error('Ошибка резервного скачивания:', fallbackError);
+                    downloadStatus.textContent = 'Не удалось скачать файл. Попробуйте открыть сайт в другом браузере.';
+                }
+            } finally {
+                downloadBtn.disabled = false;
+                downloadBtn.textContent = originalText;
+            }
+        }
+
+        downloadBtn.addEventListener('click', generateDocx);
+    </script>
+</body>
+</html>
